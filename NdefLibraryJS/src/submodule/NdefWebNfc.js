@@ -25,6 +25,17 @@ const textDecoder = new TextDecoder();
 const SMART_POSTER_TYPE = 'Sp';
 
 /**
+ * Record structure of the Web NFC API (`NDEFRecordInit`).
+ * @typedef {object} WebNfcRecordInit
+ * @property {string} recordType
+ * @property {string} [mediaType]
+ * @property {string} [id]
+ * @property {string} [encoding]
+ * @property {string} [lang]
+ * @property {any} [data]
+ */
+
+/**
  * Converts an NDEF message of this library to the `NDEFMessageInit` structure
  * expected by `NDEFReader.write()` of the Web NFC API.
  *
@@ -38,7 +49,7 @@ const SMART_POSTER_TYPE = 'Sp';
  * await new NDEFReader().write(toWebNfcMessage(message));
  *
  * @param {NdefMessage | NdefRecord[]} message Message (or array of records) to convert.
- * @returns {{ records: object[] }} `NDEFMessageInit` for the Web NFC API.
+ * @returns {{ records: WebNfcRecordInit[] }} `NDEFMessageInit` for the Web NFC API.
  */
 export function toWebNfcMessage(message) {
     const records = message instanceof NdefMessage ? message.records : message;

@@ -4,13 +4,13 @@ This library provides a simple way to create and parse NDEF (NFC Data Exchange F
 
 ## Installation
 
-You can install the library using npm:
+The library is not published on npm yet. Clone the repository and install it from the local folder:
 
 ```bash
-npm install ndef-library
+npm install path/to/ndef-nfc/NdefLibraryJS
 ```
 
-Or by linking to it locally if you have the repository cloned:
+This adds a link to your `package.json`:
 
 ```json
 "dependencies": {
@@ -105,7 +105,7 @@ The library provides the following classes and functions:
 *   `NdefAndroidAppRecord`: A record that contains an Android Application Record (AAR).
 *   `toWebNfcMessage()` / `fromWebNfcMessage()`: conversion to and from the Web NFC API.
 
-TypeScript declarations are included in the npm package.
+TypeScript declarations are generated from the source code: run `npm install` and `npm run build` in the `NdefLibraryJS` folder.
 
 ## Development
 

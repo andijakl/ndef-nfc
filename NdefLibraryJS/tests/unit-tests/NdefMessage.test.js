@@ -395,8 +395,35 @@ describe('Message parsing from byte arrays', () => {
             
             const message = new NdefMessage([record]);
             
-            // The implementation doesn't handle null arrays properly, so this will throw
-            expect(() => message.toByteArray()).toThrow();
+            // Cleared fields are serialized as empty
+            expect(Array.from(message.toByteArray())).toEqual([0xD1, 0x00, 0x00]);
+        });
+    });
+
+    describe('Long types and chunked records', () => {
+        test('should reject a type or id longer than 255 bytes', () => {
+            const longType = new NdefRecord(TypeNameFormatType.Uri, new Uint8Array(256), [1]);
+            const longId = new NdefRecord(TypeNameFormatType.NfcRtd, [0x54], [1], new Uint8Array(256));
+
+            expect(() => new NdefMessage([longType]).toByteArray()).toThrow(/255/);
+            expect(() => new NdefMessage([longId]).toByteArray()).toThrow(/255/);
+        });
+
+        // Text record "enHi!" in three chunks, followed by an empty record
+        const chunked = [0xB1, 0x01, 0x03, 0x54, 0x02, 0x65, 0x6E, 0x36, 0x00, 0x02, 0x48, 0x69, 0x16, 0x00, 0x01, 0x21, 0x50, 0x00, 0x00];
+
+        test('should join the chunks of a chunked record', () => {
+            const message = NdefMessage.fromByteArray(chunked);
+
+            expect(message.length).toBe(2);
+            expect(message.records[0].getTypeNameFormat()).toBe(TypeNameFormatType.NfcRtd);
+            expect(Array.from(message.records[0].getType())).toEqual([0x54]);
+            expect(Array.from(message.records[0].getPayload())).toEqual([0x02, 0x65, 0x6E, 0x48, 0x69, 0x21]);
+            expect(message.records[1].getTypeNameFormat()).toBe(TypeNameFormatType.Empty);
+        });
+
+        test('should reject an incomplete chunked record', () => {
+            expect(() => NdefMessage.fromByteArray(chunked.slice(0, 12))).toThrow(/chunked/);
         });
     });
 });

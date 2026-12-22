@@ -57,14 +57,17 @@ async function toggleScan() {
     }
 
     const reader = new NDEFReader();
-    scanController = new AbortController();
+    const controller = new AbortController();
+    scanController = controller;
     reader.onreading = event => handleReading(event);
     reader.onreadingerror = () => addStatus('Tag could not be read', 'The tag may be empty or not NDEF formatted.');
     try {
-        await reader.scan({ signal: scanController.signal });
+        await reader.scan({ signal: controller.signal });
         scanBtn.textContent = 'Stop scanning';
         addStatus('Scanning started', 'Hold an NFC tag to the back of the phone.');
     } catch (error) {
+        // Stopped by the user while the permission prompt was open: already handled
+        if (scanController !== controller) return;
         scanController = null;
         addStatus('Scanning failed', errorText(error));
     }
@@ -129,19 +132,23 @@ function asUriRecord(record) {
 
 async function write(record, description) {
     writeController?.abort();
-    writeController = new AbortController();
+    const controller = new AbortController();
+    writeController = controller;
     const message = new NdefMessage([record]);
     cancelWriteBtn.disabled = false;
     addStatus(`Ready to write ${description}`, `Tap a tag to write ${message.toByteArray().length} bytes.`);
     try {
         // Convert the library message to the format expected by the Web NFC API
-        await new NDEFReader().write(toWebNfcMessage(message), { signal: writeController.signal });
+        await new NDEFReader().write(toWebNfcMessage(message), { signal: controller.signal });
         addStatus(`Written: ${description}`);
     } catch (error) {
         addStatus(error.name === 'AbortError' ? 'Write cancelled' : 'Write failed', errorText(error));
     } finally {
-        writeController = null;
-        cancelWriteBtn.disabled = true;
+        // Another write may have been started in the meantime
+        if (writeController === controller) {
+            writeController = null;
+            cancelWriteBtn.disabled = true;
+        }
     }
 }
 

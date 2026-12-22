@@ -19,6 +19,11 @@ const GEO_TAG_TYPE_URIS = [
 ];
 
 export class NdefGeoRecord extends NdefUriRecord {
+    /**
+     * @param {number} [latitude]
+     * @param {number} [longitude]
+     * @param {number} [geoType] One of the `NfcGeoType` values.
+     */
     constructor(latitude, longitude, geoType = NfcGeoType.GeoUri) {
         super();
         this.latitude = latitude;

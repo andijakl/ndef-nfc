@@ -215,7 +215,8 @@ namespace NdefLibraryUwp.Ndef
             // Websites
             foreach (var website in vc.Websites)
             {
-                convertedContact.Websites.Add(ConvertVcardToWebsite(website));
+                var convertedWebsite = ConvertVcardToWebsite(website);
+                if (convertedWebsite != null) convertedContact.Websites.Add(convertedWebsite);
             }
 
             // Job info
@@ -357,13 +358,16 @@ namespace NdefLibraryUwp.Ndef
         /// </summary>
         /// <param name="website">Website information from the vCard library.</param>
         /// <returns>The website information from the vCard library converted to a 
-        /// WinRT ContactWebsite instance.</returns>
+        /// WinRT ContactWebsite instance, or null if the address is not valid.</returns>
         private ContactWebsite ConvertVcardToWebsite(vCardWebsite website)
         {
-            return new ContactWebsite
+            // Addresses are often specified without scheme, e.g., "www.example.com"
+            if (!Uri.TryCreate(website.Url, UriKind.Absolute, out var uri) &&
+                !Uri.TryCreate("http://" + website.Url, UriKind.Absolute, out uri))
             {
-                Uri = new Uri(website.Url)
-            };
+                return null;
+            }
+            return new ContactWebsite { Uri = uri };
         }
 
         #endregion

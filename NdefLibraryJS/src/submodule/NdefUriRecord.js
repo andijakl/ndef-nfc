@@ -12,6 +12,7 @@ const URI_ABBREVIATIONS = [
 export class NdefUriRecord extends NdefRecord {
     static URI_TYPE = new TextEncoder().encode("U");
 
+    /** @param {string} [uri] */
     constructor(uri) {
         super(TypeNameFormatType.NfcRtd, NdefUriRecord.URI_TYPE);
         if (uri) {

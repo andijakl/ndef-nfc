@@ -191,7 +191,8 @@ namespace NdefLibraryUwp.Ndef
                 evt.Alarms.Add(new Alarm
                 {
                     //Duration = ap.Reminder,
-                    Trigger = new Trigger(Duration.FromTimeSpanExact(reminderSource)),
+                    // iCalendar: a negative trigger is before the start of the event
+                    Trigger = new Trigger(Duration.FromTimeSpanExact(-reminderSource)),
                     //Action = AlarmAction.Audio,
                     //Description = "Reminder"
                 });
@@ -221,6 +222,10 @@ namespace NdefLibraryUwp.Ndef
                         Debug.WriteLine("Note: the library only parses the first event object.");
                     }
                     var evt = curCalendar.Events.First();
+                    if (evt.Start == null)
+                    {
+                        throw new NdefException(NdefExceptionMessagesUwp.ExIcalendarNoEventFound);
+                    }
 
                     // Internalize event data
                     var ap = new Appointment
@@ -230,8 +235,8 @@ namespace NdefLibraryUwp.Ndef
                         Details = evt.Description,
 
                         // Time
-                        StartTime = evt.Start.AsUtc,
-                        Duration = evt.EffectiveDuration.ToTimeSpan(evt.Start),
+                        StartTime = GetStartTime(evt.Start),
+                        Duration = GetDuration(evt),
                         AllDay = evt.IsAllDay,
 
                         // Location
@@ -255,7 +260,9 @@ namespace NdefLibraryUwp.Ndef
                     // Reminder
                     if (evt.Alarms != null && evt.Alarms.Count > 0)
                     {
-                        ap.Reminder = evt.Alarms.First().Trigger?.Duration?.ToTimeSpanUnspecified();
+                        // Appointments store the time before the start as a positive value.
+                        // Previous versions of this library also wrote positive triggers.
+                        ap.Reminder = evt.Alarms.First().Trigger?.Duration?.ToTimeSpanUnspecified().Duration();
                     }
                         
                     AppointmentData = ap;
@@ -268,6 +275,42 @@ namespace NdefLibraryUwp.Ndef
             else
             {
                 throw new NdefException(NdefExceptionMessagesUwp.ExIcalendarNoCalendarFound);
+            }
+        }
+
+        /// <summary>
+        /// Convert the iCalendar start to an absolute time.
+        /// </summary>
+        /// <remarks>
+        /// All-day events and times without time zone ("floating") refer to the local time
+        /// of the user. The same is assumed if the time zone is not known.
+        /// </remarks>
+        private static DateTimeOffset GetStartTime(CalDateTime start)
+        {
+            var localStart = new DateTimeOffset(DateTime.SpecifyKind(start.Value, DateTimeKind.Local));
+            if (!start.HasTime || start.IsFloating) return localStart;
+            try
+            {
+                return start.AsUtc;
+            }
+            catch (ArgumentException)
+            {
+                // Time zone ID is unknown
+                return localStart;
+            }
+        }
+
+        private static TimeSpan GetDuration(CalendarEvent evt)
+        {
+            try
+            {
+                return evt.EffectiveDuration.ToTimeSpan(evt.Start);
+            }
+            catch (ArgumentException)
+            {
+                // Time zone ID is unknown
+                if (evt.Duration != null) return evt.Duration.Value.ToTimeSpanUnspecified();
+                return evt.End != null ? evt.End.Value - evt.Start.Value : TimeSpan.Zero;
             }
         }
     }

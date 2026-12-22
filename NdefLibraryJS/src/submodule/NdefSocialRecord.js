@@ -19,6 +19,10 @@ const SOCIAL_TAG_TYPE_URIS = [
 ];
 
 export class NdefSocialRecord extends NdefUriRecord {
+    /**
+     * @param {string} socialUserName
+     * @param {number} [socialType] One of the `NfcSocialType` values.
+     */
     constructor(socialUserName, socialType = NfcSocialType.X) {
         super();
         this.socialUserName = socialUserName;

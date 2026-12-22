@@ -244,7 +244,18 @@ namespace NdefDemoWinUI3
                     var imgRecord = new NdefMimeImageRecord(record);
                     tagContents.Append("-> MIME / Image record" + Environment.NewLine);
                     // The WriteableBitmap has to be created on the UI thread
-                    _dispatcherQueue.TryEnqueue(async () => SetStatusImage(await imgRecord.GetImageAsBitmap()));
+                    _dispatcherQueue.TryEnqueue(async () =>
+                    {
+                        try
+                        {
+                            SetStatusImage(await imgRecord.GetImageAsBitmap());
+                        }
+                        catch (Exception ex)
+                        {
+                            // Image data on the tag could be damaged
+                            SetStatusOutput(string.Format(_loader.GetString("StatusNfcParsingError"), ex.Message));
+                        }
+                    });
                 }
                 else
                 {

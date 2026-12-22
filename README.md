@@ -164,10 +164,10 @@ _device.PublishBinaryMessage("NDEF", msg.ToByteArray().AsBuffer());
 
 ### Installation
 
-Install the library using npm:
+The library is not published on npm yet. Clone this repository and install it from the local folder:
 
 ```bash
-npm install ndef-library
+npm install path/to/ndef-nfc/NdefLibraryJS
 ```
 
 ### ES Module Import
@@ -277,6 +277,8 @@ Requirements: .NET 10 SDK. For the Windows extension library and the WinUI 3 dem
 dotnet test --project NdefLibrary/NdefLibrary.Tests/NdefLibrary.Tests.csproj
 ```
 
+On Windows, `NdefLibrary/NdefLibraryUwp.Tests` additionally tests the calendar and contact records of the extension library.
+
 ```bash
 dotnet pack NdefLibrary/NdefLibrary.slnx -c Release
 ```
@@ -291,10 +293,10 @@ The JavaScript library is designed for modern web applications and supports ES m
 
 ### NPM Installation
 
-Install the library using npm:
+The library is not published on npm yet. Clone this repository and install it from the local folder:
 
 ```bash
-npm install ndef-library
+npm install path/to/ndef-nfc/NdefLibraryJS
 ```
 
 ### Browser Compatibility
@@ -329,8 +331,10 @@ See [NdefLibraryJS/README.md](NdefLibraryJS/README.md) for alternatives (USB por
 * Updated to Ical.Net 5
 * Demo app ported from UWP to WinUI 3; NfcTagGenerator ported to .NET 10
 * Modern SDK-style projects, `.slnx` solutions, central package management, Source Link and symbol packages
-* New xUnit test project for the core library
+* New xUnit test projects for the core library and the Windows extension library
 * Fixes: BMP images were labeled as `image/png` in `NdefMimeImageRecord`; URI abbreviation and mailto detection now use ordinal string comparison
+* Fixes for calendar and contact records: reminders are compatible with other calendar apps (negative iCalendar trigger), all-day events keep their date, vCards with website addresses without `http://` can be parsed
+* `NdefMessage.FromByteArray()` always throws an `NdefException` for records with an invalid length
 
 ### 4.1.0 - August 2017
 * Main NFC / NDEF library is ported to .NET Standard 1.4
@@ -389,7 +393,7 @@ See [NdefLibraryJS/README.md](NdefLibraryJS/README.md) for alternatives (USB por
 * New `toWebNfcMessage()` / `fromWebNfcMessage()` to read and write tags with the Web NFC API
 * Fixed parsing of raw NDEF messages: payloads were shifted by one byte for records without ID
 * Fixed UTF-16 text records (text was encoded as UTF-8), geo records at coordinate 0, and `NdefTelRecord.isRecordType()` on generic records
-* `NdefMessage.fromByteArray()` accepts `Uint8Array`, `ArrayBuffer`, `DataView` and arrays, and rejects truncated data
+* `NdefMessage.fromByteArray()` accepts `Uint8Array`, `ArrayBuffer`, `DataView` and arrays, joins chunked records and rejects truncated data
 * Tooling: Vitest instead of Jest + Babel, ESLint flat config, generated TypeScript declarations, ES module bundles via Rollup
 * Demo app: Vite 8, mobile layout, HTTPS dev server for testing on Android, reads smart posters and writes more record types
 

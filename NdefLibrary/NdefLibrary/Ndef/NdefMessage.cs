@@ -174,8 +174,9 @@ namespace NdefLibrary.Ndef
                 idLength = (byte)(il ? message[++i] : 0);
 
                 // Total length of content (= type + payload + ID)
-                uint contentLength = typeLength + payloadLength + idLength;
-                if (i + contentLength >= message.Length)
+                // 64 bit, as the payload length can be up to uint.MaxValue
+                ulong contentLength = (ulong)typeLength + payloadLength + idLength;
+                if (i + contentLength >= (ulong)message.Length)
                 {
                     throw new NdefException(NdefExceptionMessages.ExMessageUnexpectedEnd);
                 }

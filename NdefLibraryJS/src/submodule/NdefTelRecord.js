@@ -3,6 +3,7 @@ import { NdefUriRecord } from './NdefUriRecord.js';
 const TEL_SCHEME = "tel:";
 
 export class NdefTelRecord extends NdefUriRecord {
+    /** @param {string} [telNumber] */
     constructor(telNumber) {
         super();
         if (telNumber) {

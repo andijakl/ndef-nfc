@@ -73,4 +73,13 @@ public class NdefMessageTests
 
         Assert.Throws<NdefException>(() => NdefMessage.FromByteArray(invalid));
     }
+
+    [Fact]
+    public void FromByteArray_PayloadLengthOverflow_ThrowsNdefException()
+    {
+        // Long record with a payload length of 0xFFFFFFFF, but only 2 bytes of payload
+        var invalid = new byte[] { 0xC1, 0x01, 0xFF, 0xFF, 0xFF, 0xFF, (byte)'U', 0x04, 0x01 };
+
+        Assert.Throws<NdefException>(() => NdefMessage.FromByteArray(invalid));
+    }
 }

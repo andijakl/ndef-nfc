@@ -8,6 +8,11 @@ export const TextEncodingType = {
 export class NdefTextRecord extends NdefRecord {
     static TEXT_TYPE = new TextEncoder().encode("T");
 
+    /**
+     * @param {string} [text]
+     * @param {string} [languageCode]
+     * @param {number} [encoding] One of the `TextEncodingType` values.
+     */
     constructor(text, languageCode = "en", encoding = TextEncodingType.Utf8) {
         super(TypeNameFormatType.NfcRtd, NdefTextRecord.TEXT_TYPE);
         if (text != null) {

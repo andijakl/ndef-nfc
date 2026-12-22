@@ -11,10 +11,19 @@ export const TypeNameFormatType = {
 
 export class NdefRecord {
     _typeNameFormat = TypeNameFormatType.Empty;
+    /** @type {Uint8Array | number[] | null} */
     _type = [];
+    /** @type {Uint8Array | number[] | null} */
     _id = [];
+    /** @type {Uint8Array | number[] | null} */
     _payload = [];
 
+    /**
+     * @param {number | NdefRecord} [tnf] Type name format, or another record to copy.
+     * @param {Uint8Array | number[] | null} [type]
+     * @param {Uint8Array | number[] | null} [payload]
+     * @param {Uint8Array | number[] | null} [id]
+     */
     constructor(tnf, type, payload, id) {
         if (tnf instanceof NdefRecord) {
             const other = tnf;
@@ -40,6 +49,7 @@ export class NdefRecord {
         return this._id;
     }
 
+    /** @param {Uint8Array | number[] | null} value */
     setId(value) {
         if (value == null) {
             this._id = null;
@@ -52,6 +62,7 @@ export class NdefRecord {
         return this._type;
     }
 
+    /** @param {Uint8Array | number[] | null} value */
     setType(value) {
         if (value == null) {
             this._type = null;
@@ -64,6 +75,7 @@ export class NdefRecord {
         return this._payload;
     }
 
+    /** @param {Uint8Array | number[] | null} value */
     setPayload(value) {
         if (value == null) {
             this._payload = null;

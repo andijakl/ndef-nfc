@@ -9,6 +9,7 @@
   </Folder>
   <Folder Name="/Tests/">
     <Project Path="NdefLibrary.Tests/NdefLibrary.Tests.csproj" />
+    <Project Path="NdefLibraryUwp.Tests/NdefLibraryUwp.Tests.csproj" />
   </Folder>
   <Project Path="NdefLibrary/NdefLibrary.csproj" />
   <Project Path="NdefLibraryUwp/NdefLibraryUwp.csproj" />

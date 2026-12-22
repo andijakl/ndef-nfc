@@ -3,6 +3,7 @@ import { NdefRecord, TypeNameFormatType } from './NdefRecord.js';
 export class NdefAndroidAppRecord extends NdefRecord {
     static AAR_TYPE = new TextEncoder().encode("android.com:pkg");
 
+    /** @param {string} [packageName] */
     constructor(packageName) {
         super(TypeNameFormatType.ExternalRtd, NdefAndroidAppRecord.AAR_TYPE);
         if (packageName) {
